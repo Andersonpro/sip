@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Botão Responsivo</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background-color: #f0f0f0;
+    }
+
+    a button {
+      padding: 15px 30px;
+      font-size: 1.2rem;
+      font-family: Arial, sans-serif;
+      color: #fff;
+      background-color: #007BFF;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    a button:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <!-- O link será atualizado via JS -->
+  <a id="linkLigar" href="sip:">
+    <button>Ligar para <span id="contato">-</span></button>
+  </a>
+
+<script>
+  // Escuta mensagens do sistema
+  window.addEventListener('message', (event) => {
+    console.log('Mensagem recebida:', event.data);
+
+    if (event.data?.type === 'DEFAULT_DATA') {
+      const dados = event.data.data;
+
+      // Atualiza o texto do botão com o nome
+      document.getElementById('contato').innerText =
+        dados.ticket?.contact?.name ?? 'N/A';
+
+      // Atualiza o href com o número
+      const numero = dados.ticket?.contact?.number;
+      if (numero) {
+        document.getElementById('linkLigar').href = `sip:${numero}`;
+      }
+    }
+  });
+
+  // Solicita os dados ao sistema pai
+  window.parent.postMessage({
+    type: 'GET_SYSTEM_DATA',
+    timestamp: Date.now()
+  }, '*');
+</script>
+</body>
+</html>
